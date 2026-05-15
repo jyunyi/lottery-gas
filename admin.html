@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HR 後台 · 創達抽抽樂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #f5f1e8; color: #1a3a26; min-height: 100vh;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245, 241, 232, 0.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(13, 110, 58, 0.15);
+    padding: 14px 24px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .topbar .title { font-size: 16px; font-weight: 700; }
+  .topbar .title .badge { font-size: 10px; padding: 2px 8px; background: #1a3a26; color: #fff; border-radius: 999px; margin-right: 8px; letter-spacing: 1px; vertical-align: 2px; }
+  .topbar .actions { display: flex; gap: 8px; align-items: center; }
+  .topbar .sheets-link { font-size: 12px; color: #0d6e3a; text-decoration: none; padding: 6px 12px; border: 1px solid #0d6e3a; border-radius: 8px; }
+  .topbar .logout { background: transparent; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; color: #6b7280; font-family: inherit; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login-card { background: #fff; padding: 36px 32px; border-radius: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.08); width: 100%; max-width: 380px; }
+  .login-card h1 { font-size: 24px; margin: 0 0 6px; }
+  .login-card .desc { color: #6b7280; font-size: 13px; margin-bottom: 24px; }
+  .tabs { display: flex; gap: 6px; background: #fff; padding: 4px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.06); margin-bottom: 20px; overflow-x: auto; }
+  .tabs button { flex: 1; min-width: 120px; padding: 10px 16px; border: none; cursor: pointer; background: transparent; color: #5a6c5f; border-radius: 8px; font-size: 14px; font-weight: 600; font-family: inherit; white-space: nowrap; }
+  .tabs button.active { background: #0d6e3a; color: #fff; }
+  .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: #fff; padding: 18px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.06); }
+  .stat-card.highlight { background: #fef3c7; border-color: #fbbf24; }
+  .stat-card.urgent { background: #fee2e2; border-color: #fca5a5; }
+  .stat-label { font-size: 11px; color: #9ca3af; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; font-weight: 700; }
+  .stat-value { font-size: 26px; font-weight: 900; color: #1a3a26; }
+  .stat-value.green { color: #0d6e3a; }
+  .stat-value.amber { color: #d97706; }
+  .stat-value.red { color: #dc2626; }
+  .panel { background: #fff; padding: 22px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.06); margin-bottom: 16px; }
+  .panel h3 { margin: 0 0 12px; font-size: 14px; letter-spacing: 1px; color: #6b7280; text-transform: uppercase; }
+  .table-wrap { overflow-x: auto; }
+  .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .table th, .table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+  .table th { font-weight: 700; color: #6b7280; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; background: #fafaf7; white-space: nowrap; }
+  .table tr.win { background: rgba(13, 110, 58, 0.04); }
+  .table tr.drawn { background: #fafafa; }
+  .table .empid { font-family: "JetBrains Mono", monospace; font-weight: 700; color: #0d6e3a; }
+  .table .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+  .pill-win { background: #0d6e3a; color: #fff; }
+  .pill-lose { background: #f3f4f6; color: #6b7280; }
+  .pill-drawn { background: #fef3c7; color: #92400e; }
+  .pill-pending { background: #dbeafe; color: #1e40af; }
+  .pill-active { background: #d1fae5; color: #065f46; }
+  .pill-expired { background: #fee2e2; color: #991b1b; }
+  .pill-future { background: #e0e7ff; color: #3730a3; }
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .filter-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-size: 12px; font-family: inherit; color: #4b5563; }
+  .filter-btn.active { background: #0d6e3a; color: #fff; border-color: #0d6e3a; }
+  .search-input { flex: 1; min-width: 200px; max-width: 320px; padding: 7px 14px; border-radius: 999px; border: 1px solid #d1d5db; font-family: inherit; font-size: 13px; outline: none; }
+  .search-input:focus { border-color: #0d6e3a; }
+  .btn { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit; white-space: nowrap; }
+  .btn-primary { background: #0d6e3a; color: #fff; }
+  .btn-secondary { background: #fff; border: 1px solid #d1d5db; color: #374151; }
+  .btn-danger { background: #fff; border: 1px solid #fecaca; color: #dc2626; }
+  .btn-icon { padding: 4px 10px; font-size: 11px; }
+  .btn-claim { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-claim.pending { background: transparent; border: 1px solid #0d6e3a; color: #0d6e3a; }
+  .btn-claim.done { background: #0d6e3a; border: none; color: #fff; }
+  .input { padding: 10px 14px; border-radius: 10px; border: 2px solid #e5e7eb; font-size: 14px; font-family: inherit; outline: none; box-sizing: border-box; width: 100%; background: #faf9f5; }
+  .input:focus { border-color: #0d6e3a; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal { background: #fff; border-radius: 20px; padding: 28px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .modal h2 { margin: 0 0 6px; font-size: 20px; }
+  .modal .desc { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; letter-spacing: 0.5px; }
+  .form-row .req { color: #dc2626; }
+  .form-row .hint { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+  .empty { text-align: center; padding: 48px 20px; color: #9ca3af; font-size: 14px; }
+  .hidden { display: none !important; }
+  .alert { padding: 14px 16px; border-radius: 12px; font-size: 13px; line-height: 1.6; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
+  .alert-warn { background: #fef3c7; border: 1px solid #fbbf24; color: #92400e; }
+  .alert-info { background: #dbeafe; border: 1px solid #93c5fd; color: #1e40af; }
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; color: #fff; font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; max-width: 90%; }
+  .toast.show { opacity: 1; }
+  .toast.success { background: #0d6e3a; }
+  .toast.error { background: #dc2626; }
+  .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.7); display: flex; align-items: center; justify-content: center; z-index: 999; }
+  .spinner-lg { display: inline-block; width: 32px; height: 32px; border: 3px solid #e5e7eb; border-top-color: #0d6e3a; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  details.code-template summary { cursor: pointer; font-size: 12px; color: #0d6e3a; padding: 4px 0; }
+  details.code-template pre { background: #f9fafb; padding: 12px; border-radius: 8px; font-size: 11px; overflow-x: auto; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+<div id="loading" class="loading-overlay hidden"><div class="spinner-lg"></div></div>
+
+<div id="login-page" class="login-wrap">
+  <div class="login-card">
+    <div style="font-size: 10px; letter-spacing: 2px; color: #1a3a26; font-weight: 700; margin-bottom: 8px;">🔒 HR ADMIN</div>
+    <h1>後台管理登入</h1>
+    <p class="desc">創達抽抽樂 · 管理介面</p>
+    <input type="password" class="input" id="login-pwd" placeholder="請輸入管理員密碼" style="margin-bottom: 12px;" />
+    <button class="btn btn-primary" id="login-btn" style="width: 100%; padding: 12px; font-size: 14px;">登入</button>
+  </div>
+</div>
+
+<div id="admin-page" class="hidden">
+  <div class="topbar">
+    <div class="title"><span class="badge">HR ADMIN</span>創達抽抽樂後台</div>
+    <div class="actions">
+      <button class="logout" onclick="logout()">登出</button>
+    </div>
+  </div>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview">📊 總覽</button>
+      <button class="tab-btn" data-tab="employees">👥 員工名單</button>
+      <button class="tab-btn" data-tab="records">📋 抽獎紀錄</button>
+    </div>
+
+    <div id="tab-overview" class="tab-content">
+      <div class="stats-grid" id="stats-grid"></div>
+      <div id="quota-alert"></div>
+      <div class="panel">
+        <h3>系統規則</h3>
+        <div id="rules-list" style="font-size: 13px; line-height: 2; color: #374151;"></div>
+      </div>
+    </div>
+
+    <div id="tab-employees" class="tab-content hidden">
+      <div class="filters">
+        <input type="text" class="search-input" id="emp-search" placeholder="🔍 搜尋工號 / 姓名 / 代碼 / 郵箱..." />
+        <button class="btn btn-primary" onclick="openEmpModal()">＋ 新增員工</button>
+        <button class="btn btn-secondary" onclick="openBulkModal()">📥 批次匯入</button>
+      </div>
+      <div class="panel" style="padding: 0; overflow: hidden;">
+        <div class="table-wrap">
+          <table class="table" id="emp-table">
+            <thead>
+              <tr>
+                <th>工號</th><th>姓名</th><th>報到日</th><th>狀態</th>
+                <th>專屬代碼</th><th>郵箱</th><th>備註</th><th>抽獎</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-records" class="tab-content hidden">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="win">中獎者</button>
+        <button class="filter-btn" data-filter="unclaimed">待發放禮券</button>
+      </div>
+      <div class="panel" style="padding: 0; overflow: hidden;">
+        <div class="table-wrap">
+          <table class="table" id="records-table">
+            <thead>
+              <tr>
+                <th>抽獎時間</th><th>姓名</th><th>工號</th><th>專屬代碼</th>
+                <th>報到日</th><th>郵箱</th><th>結果</th><th>禮券</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增/編輯員工 Modal -->
+<div id="emp-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeEmpModal()">
+  <div class="modal">
+    <h2 id="emp-modal-title">新增員工</h2>
+    <p class="desc">填寫員工基本資料，HR 預先建立後員工才能參加抽獎</p>
+    <div class="form-row">
+      <label>工號 <span class="req">*</span></label>
+      <input type="tel" class="input" id="emp-empid" maxlength="7" inputmode="numeric" placeholder="例如 2605001" />
+      <div class="hint">7 碼數字（年2+月2+流水3）</div>
+    </div>
+    <div class="form-row">
+      <label>姓名 <span class="req">*</span></label>
+      <input type="text" class="input" id="emp-name" placeholder="例如 王小明" />
+    </div>
+    <div class="form-row">
+      <label>報到日 <span class="req">*</span></label>
+      <input type="date" class="input" id="emp-onboard" />
+      <div class="hint">必須在此日期之後才能進行抽獎</div>
+    </div>
+    <div class="form-row">
+      <label>專屬代碼 <span class="req">*</span></label>
+      <input type="text" class="input" id="emp-code" placeholder="例如 LUCKY2026" />
+    </div>
+    <div class="form-row">
+      <label>郵箱 <span class="req">*</span></label>
+      <input type="email" class="input" id="emp-email" placeholder="example@chuangda.com" />
+    </div>
+    <div class="form-row">
+      <label>備註（選填）</label>
+      <input type="text" class="input" id="emp-note" placeholder="例如：行政部" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeEmpModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveEmployee()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 批次匯入 Modal -->
+<div id="bulk-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeBulkModal()">
+  <div class="modal">
+    <h2>批次匯入員工</h2>
+    <p class="desc">將 Excel 整批複製貼上，或上傳 CSV 檔。已存在的工號會被覆蓋更新。</p>
+    <details class="code-template" open>
+      <summary>📄 查看 CSV 格式範例</summary>
+      <pre>工號,姓名,報到日,專屬代碼,郵箱,備註
+2605001,王小明,2026-05-11,LUCKY2026,ming@example.com,行政部
+2605002,李小華,2026-05-15,LUCKY2026,hua@example.com,工程部</pre>
+    </details>
+    <div class="form-row" style="margin-top: 16px;">
+      <label>方法 1：上傳 CSV 檔</label>
+      <input type="file" id="bulk-file" accept=".csv,.txt" class="input" />
+    </div>
+    <div class="form-row">
+      <label>方法 2：直接貼上（從 Excel 複製，每欄用逗號或 tab 分隔）</label>
+      <textarea class="input" id="bulk-text" rows="8" style="font-family: monospace; font-size: 12px;" placeholder="工號,姓名,報到日,專屬代碼,郵箱,備註"></textarea>
+    </div>
+    <div id="bulk-preview"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeBulkModal()">取消</button>
+      <button class="btn btn-primary" onclick="doBulkImport()">確認匯入</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const CONFIG = window.LOTTERY_CONFIG;
+let adminPwd = sessionStorage.getItem('adminPwd') || '';
+let currentTab = 'overview';
+let recordFilter = 'all';
+let editingEmpId = null;
+let empSearchTimer = null;
+let cachedEmployees = [];
+let cachedRecords = [];
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+function showToast(msg, type = 'success') {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function showLoading(show = true) { $('#loading').classList.toggle('hidden', !show); }
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function callGAS(action, payload = {}) {
+  const res = await fetch(CONFIG.GAS_URL, {
+    method: 'POST',
+    body: JSON.stringify({ action, adminPassword: adminPwd, ...payload }),
+  });
+  return res.json();
+}
+
+async function login() {
+  const pwd = $('#login-pwd').value;
+  if (!pwd) return showToast('請輸入密碼', 'error');
+  showLoading(true);
+  try {
+    const data = await callGAS('login', { password: pwd });
+    showLoading(false);
+    if (data.ok) {
+      adminPwd = pwd;
+      sessionStorage.setItem('adminPwd', pwd);
+      enterAdmin();
+    } else {
+      showToast(data.error || '密碼錯誤', 'error');
+    }
+  } catch (e) {
+    showLoading(false);
+    showToast('連線失敗：' + e.message, 'error');
+  }
+}
+function logout() {
+  adminPwd = '';
+  sessionStorage.removeItem('adminPwd');
+  $('#admin-page').classList.add('hidden');
+  $('#login-page').classList.remove('hidden');
+  $('#login-pwd').value = '';
+}
+function enterAdmin() {
+  $('#login-page').classList.add('hidden');
+  $('#admin-page').classList.remove('hidden');
+  loadOverview();
+}
+$('#login-btn').addEventListener('click', login);
+$('#login-pwd').addEventListener('keydown', e => e.key === 'Enter' && login());
+if (adminPwd) enterAdmin();
+
+$$('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    $$('.tab-content').forEach(c => c.classList.add('hidden'));
+    $('#tab-' + currentTab).classList.remove('hidden');
+    if (currentTab === 'overview') loadOverview();
+    if (currentTab === 'employees') loadEmployees();
+    if (currentTab === 'records') loadRecords();
+  });
+});
+
+function calcStats() {
+  const yyyymm = new Date().toISOString().slice(0, 7);
+  const monthlyRecords = cachedRecords.filter(r => (r.created_at || '').slice(0, 7) === yyyymm);
+  return {
+    empCount: cachedEmployees.length,
+    monthly: monthlyRecords.length,
+    monthlyWin: monthlyRecords.filter(r => r.is_win).length,
+    total: cachedRecords.length,
+    totalWin: cachedRecords.filter(r => r.is_win).length,
+    unclaimed: cachedRecords.filter(r => r.is_win && !r.claimed).length,
+    monthlyQuota: CONFIG.MONTHLY_QUOTA,
+    winRate: CONFIG.WIN_RATE
+  };
+}
+
+async function loadOverview() {
+  showLoading(true);
+  try {
+    const [empRes, recRes] = await Promise.all([
+      callGAS('list_employees'),
+      callGAS('list_records')
+    ]);
+    cachedEmployees = empRes.employees || [];
+    cachedRecords = recRes.records || [];
+    renderStats();
+  } catch (e) {
+    showToast('載入失敗：' + e.message, 'error');
+  }
+  showLoading(false);
+}
+
+function renderStats() {
+  const s = calcStats();
+  const quotaFull = s.monthlyWin >= s.monthlyQuota;
+  $('#stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">員工名單</div><div class="stat-value">${s.empCount}</div></div>
+    <div class="stat-card"><div class="stat-label">本月參加</div><div class="stat-value">${s.monthly}</div></div>
+    <div class="stat-card ${quotaFull ? 'highlight' : ''}"><div class="stat-label">本月中獎</div><div class="stat-value ${quotaFull ? 'amber' : 'green'}">${s.monthlyWin} / ${s.monthlyQuota}</div></div>
+    <div class="stat-card"><div class="stat-label">累計參加</div><div class="stat-value">${s.total}</div></div>
+    <div class="stat-card ${s.unclaimed > 0 ? 'urgent' : ''}"><div class="stat-label">待發放禮券</div><div class="stat-value ${s.unclaimed > 0 ? 'red' : ''}">${s.unclaimed}</div></div>
+  `;
+  $('#quota-alert').innerHTML = quotaFull
+    ? `<div class="alert alert-warn">⚠️ 本月中獎配額已滿！後續抽獎者將不會中獎。</div>` : '';
+  $('#rules-list').innerHTML = `
+    <div>• 中獎機率：<strong>${(s.winRate * 100).toFixed(0)}%</strong></div>
+    <div>• 每月中獎名額：<strong>${s.monthlyQuota} 個</strong></div>
+    <div>• 一個工號限抽 <strong>1 次</strong></div>
+    <div>• 抽獎期間：<strong>報到日當天起、至次月底之前</strong></div>
+    <div>• 不在期間內：<strong>直接擋下，無法抽獎</strong></div>
+    <div>• 員工資料比對：<strong>姓名 + 工號 + 專屬代碼三項都必須符合名單</strong></div>
+  `;
+}
+
+$('#emp-search').addEventListener('input', e => {
+  clearTimeout(empSearchTimer);
+  empSearchTimer = setTimeout(() => renderEmployees(e.target.value), 300);
+});
+
+function getEligibilityStatus(onboardDate) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const ob = new Date(onboardDate + 'T00:00:00');
+  const end = new Date(ob.getFullYear(), ob.getMonth() + 2, 0);
+  end.setHours(23,59,59,999);
+  if (today < ob) return { type: 'future', label: '尚未報到' };
+  if (today > end) return { type: 'expired', label: '已過期' };
+  return { type: 'active', label: '可抽獎' };
+}
+
+async function loadEmployees() {
+  showLoading(true);
+  try {
+    const data = await callGAS('list_employees');
+    cachedEmployees = data.employees || [];
+    renderEmployees($('#emp-search').value);
+  } catch (e) { showToast('載入失敗：' + e.message, 'error'); }
+  showLoading(false);
+}
+
+function renderEmployees(query = '') {
+  let list = cachedEmployees;
+  if (query) {
+    const q = query.toLowerCase();
+    list = list.filter(e =>
+      String(e.emp_id).includes(q) ||
+      String(e.name).toLowerCase().includes(q) ||
+      String(e.code).toLowerCase().includes(q) ||
+      String(e.email).toLowerCase().includes(q)
+    );
+  }
+  const tbody = $('#emp-table tbody');
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="empty">尚無員工資料，請點「＋ 新增員工」開始建立名單</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(e => {
+    const elig = getEligibilityStatus(e.onboard_date);
+    return `
+      <tr class="${e.drawn ? 'drawn' : ''}">
+        <td><span class="empid">${escapeHtml(e.emp_id)}</span></td>
+        <td><strong>${escapeHtml(e.name)}</strong></td>
+        <td>${escapeHtml(e.onboard_date)}</td>
+        <td><span class="pill pill-${elig.type}">${elig.label}</span></td>
+        <td><code style="font-size: 11px; background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">${escapeHtml(e.code)}</code></td>
+        <td style="font-size: 11px; color: #6b7280;">${escapeHtml(e.email)}</td>
+        <td style="font-size: 11px; color: #9ca3af;">${escapeHtml(e.note || '')}</td>
+        <td>${e.drawn ? '<span class="pill pill-drawn">已抽過</span>' : '<span class="pill pill-pending">未抽</span>'}</td>
+        <td style="white-space: nowrap;">
+          <button class="btn btn-secondary btn-icon" onclick='editEmp(${JSON.stringify(JSON.stringify(e))})'>編輯</button>
+          <button class="btn btn-danger btn-icon" onclick='delEmp("${escapeHtml(e.emp_id)}")'>刪除</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openEmpModal() {
+  editingEmpId = null;
+  $('#emp-modal-title').textContent = '新增員工';
+  $('#emp-empid').value = ''; $('#emp-empid').readOnly = false;
+  $('#emp-name').value = ''; $('#emp-onboard').value = '';
+  $('#emp-code').value = ''; $('#emp-email').value = '';
+  $('#emp-note').value = '';
+  $('#emp-modal').classList.remove('hidden');
+}
+function closeEmpModal() { $('#emp-modal').classList.add('hidden'); }
+
+function editEmp(jsonStr) {
+  const e = JSON.parse(jsonStr);
+  editingEmpId = e.emp_id;
+  $('#emp-modal-title').textContent = '編輯員工';
+  $('#emp-empid').value = e.emp_id; $('#emp-empid').readOnly = true;
+  $('#emp-name').value = e.name; $('#emp-onboard').value = e.onboard_date;
+  $('#emp-code').value = e.code; $('#emp-email').value = e.email;
+  $('#emp-note').value = e.note || '';
+  $('#emp-modal').classList.remove('hidden');
+}
+
+async function saveEmployee() {
+  const payload = {
+    mode: editingEmpId ? 'update' : 'create',
+    emp_id: $('#emp-empid').value.trim(),
+    name: $('#emp-name').value.trim(),
+    onboard_date: $('#emp-onboard').value,
+    code: $('#emp-code').value.trim().toUpperCase(),
+    email: $('#emp-email').value.trim(),
+    note: $('#emp-note').value.trim(),
+  };
+  if (!payload.emp_id || !payload.name || !payload.onboard_date || !payload.code || !payload.email) {
+    return showToast('請填寫所有必填欄位', 'error');
+  }
+  if (!/^\d{7}$/.test(payload.emp_id)) {
+    return showToast('工號格式應為 7 碼數字', 'error');
+  }
+  showLoading(true);
+  try {
+    const data = await callGAS('save_employee', payload);
+    if (data.ok) {
+      showToast(editingEmpId ? '已更新' : '已新增');
+      closeEmpModal();
+      await loadEmployees();
+    } else {
+      showToast(data.error || '操作失敗', 'error');
+    }
+  } catch (e) { showToast('操作失敗：' + e.message, 'error'); }
+  showLoading(false);
+}
+
+async function delEmp(empId) {
+  if (!confirm(`確定刪除工號 ${empId} 嗎？`)) return;
+  showLoading(true);
+  try {
+    await callGAS('delete_employee', { emp_id: empId });
+    showToast('已刪除');
+    await loadEmployees();
+  } catch (e) { showToast('刪除失敗：' + e.message, 'error'); }
+  showLoading(false);
+}
+
+// 批次匯入
+function openBulkModal() {
+  $('#bulk-text').value = '';
+  $('#bulk-file').value = '';
+  $('#bulk-preview').innerHTML = '';
+  $('#bulk-modal').classList.remove('hidden');
+}
+function closeBulkModal() { $('#bulk-modal').classList.add('hidden'); }
+
+$('#bulk-file').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { $('#bulk-text').value = ev.target.result; };
+  reader.readAsText(file, 'UTF-8');
+});
+
+function parseBulkText(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length === 0) return [];
+  const sep = lines[0].includes('\t') ? '\t' : ',';
+  const first = lines[0].toLowerCase();
+  const hasHeader = /工號|emp|name|姓名/.test(first);
+  const dataLines = hasHeader ? lines.slice(1) : lines;
+  return dataLines.map(line => {
+    const fields = [];
+    let buf = '', inQuote = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQuote = !inQuote; continue; }
+      if (ch === sep && !inQuote) { fields.push(buf); buf = ''; continue; }
+      buf += ch;
+    }
+    fields.push(buf);
+    return {
+      emp_id: (fields[0] || '').trim(),
+      name: (fields[1] || '').trim(),
+      onboard_date: (fields[2] || '').trim(),
+      code: (fields[3] || '').trim(),
+      email: (fields[4] || '').trim(),
+      note: (fields[5] || '').trim(),
+    };
+  });
+}
+
+async function doBulkImport() {
+  const text = $('#bulk-text').value.trim();
+  if (!text) return showToast('請貼上資料或上傳檔案', 'error');
+  const rows = parseBulkText(text);
+  if (rows.length === 0) return showToast('解析不到任何資料', 'error');
+  if (!confirm(`即將匯入 ${rows.length} 筆資料，確定嗎？`)) return;
+  showLoading(true);
+  try {
+    const data = await callGAS('bulk_employees', { rows });
+    if (data.ok) {
+      const fmsg = data.failed.length ? `（失敗 ${data.failed.length} 筆）` : '';
+      showToast(`匯入完成：成功 ${data.success} 筆${fmsg}`);
+      if (data.failed.length > 0) {
+        $('#bulk-preview').innerHTML = `
+          <div class="alert alert-warn" style="margin-top: 14px;">
+            <div><strong>失敗的列：</strong>
+              <ul style="margin: 6px 0 0; padding-left: 20px;">
+                ${data.failed.map(f => `<li>第 ${f.row} 筆：${escapeHtml(f.error)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      } else { closeBulkModal(); }
+      loadEmployees();
+    }
+  } catch (e) { showToast('匯入失敗：' + e.message, 'error'); }
+  showLoading(false);
+}
+
+// 抽獎紀錄
+$$('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    recordFilter = btn.dataset.filter;
+    renderRecords();
+  });
+});
+
+async function loadRecords() {
+  showLoading(true);
+  try {
+    const data = await callGAS('list_records');
+    cachedRecords = data.records || [];
+    renderRecords();
+  } catch (e) { showToast('載入失敗：' + e.message, 'error'); }
+  showLoading(false);
+}
+
+function renderRecords() {
+  let list = cachedRecords;
+  if (recordFilter === 'win') list = list.filter(r => r.is_win);
+  else if (recordFilter === 'unclaimed') list = list.filter(r => r.is_win && !r.claimed);
+
+  const tbody = $('#records-table tbody');
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">尚無紀錄</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(r => `
+    <tr class="${r.is_win ? 'win' : ''}">
+      <td style="white-space: nowrap; font-size: 11px; color: #6b7280;">${escapeHtml(r.created_at)}</td>
+      <td><strong>${escapeHtml(r.name)}</strong></td>
+      <td><span class="empid">${escapeHtml(r.emp_id)}</span></td>
+      <td><code style="font-size: 11px; background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">${escapeHtml(r.code)}</code></td>
+      <td style="font-size: 12px;">${escapeHtml(r.onboard_date)}</td>
+      <td style="font-size: 11px; color: #6b7280;">${escapeHtml(r.email)}</td>
+      <td>
+        ${r.is_win ? '<span class="pill pill-win">中獎</span>' : '<span class="pill pill-lose">未中獎</span>'}
+        <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">${escapeHtml(r.prize_label)}</div>
+      </td>
+      <td>
+        ${r.is_win ? `<button class="btn-claim ${r.claimed ? 'done' : 'pending'}" onclick="toggleClaim(${r.id}, ${!r.claimed})">${r.claimed ? '✓ 已發放' : '標記發放'}</button>` : '—'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function toggleClaim(id, claimed) {
+  showLoading(true);
+  try {
+    await callGAS('claim', { recordId: id, claimed });
+    showToast(claimed ? '已標記為已發放' : '已取消');
+    await loadRecords();
+  } catch (e) { showToast('操作失敗：' + e.message, 'error'); }
+  showLoading(false);
+}
+</script>
+</body>
+</html>

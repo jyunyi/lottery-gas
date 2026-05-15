@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>創達抽抽樂 ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+    background: #f5f1e8; color: #1a3a26;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  .container { max-width: 480px; margin: 0 auto; padding: 24px 20px 60px; }
+  .badge {
+    display: inline-block; padding: 4px 14px; background: #0d6e3a; color: #f5f1e8;
+    font-size: 11px; letter-spacing: 2px; border-radius: 999px; margin-bottom: 14px; font-weight: 600;
+    font-family: "Noto Sans TC", sans-serif;
+  }
+  h1 { font-size: 36px; line-height: 1.15; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.5px; }
+  .subtitle { color: #5a6c5f; font-size: 14px; line-height: 1.7; margin: 0 0 28px; }
+  .subtitle strong { color: #0d6e3a; }
+  .text-center { text-align: center; }
+  .card {
+    background: #fff; border-radius: 24px; padding: 28px;
+    box-shadow: 0 4px 24px rgba(13, 110, 58, 0.08);
+    border: 1px solid rgba(13, 110, 58, 0.1);
+  }
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 700; color: #1a3a26; margin-bottom: 8px;
+  }
+  .field input {
+    width: 100%; padding: 13px 16px;
+    border: 2px solid #e5e7eb; border-radius: 12px;
+    font-size: 15px; font-family: inherit;
+    background: #faf9f5; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: #0d6e3a; }
+  .field.error input { border-color: #dc2626; }
+  .field .hint { margin-top: 6px; font-size: 11px; color: #9ca3af; }
+  .field .err { margin-top: 6px; font-size: 12px; color: #dc2626; display: none; }
+  .field.error .err { display: block; }
+  .btn-primary {
+    width: 100%; padding: 16px; margin-top: 8px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #0d6e3a 0%, #15803d 100%);
+    color: #fff; border-radius: 16px; font-size: 16px; font-weight: 700;
+    font-family: inherit; letter-spacing: 1px;
+    box-shadow: 0 4px 14px rgba(13, 110, 58, 0.3);
+    transition: transform 0.15s;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-ghost {
+    margin-top: 24px; padding: 12px 28px; border-radius: 999px;
+    border: 2px solid #1a3a26; background: transparent; color: #1a3a26;
+    font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; letter-spacing: 1px;
+  }
+  .btn-ghost.light { border-color: rgba(255,255,255,0.4); color: #fff; }
+  .notice {
+    margin-top: 20px; padding: 16px 18px; background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 16px;
+    font-size: 13px; line-height: 1.7; color: #78350f;
+  }
+  .notice .strong { font-weight: 700; color: #b45309; margin-top: 8px; display: block; }
+  .blocking-card {
+    background: #fff; border-radius: 24px; padding: 36px 28px; text-align: center;
+    box-shadow: 0 4px 24px rgba(220, 38, 38, 0.1);
+    border: 2px solid #fecaca;
+  }
+  .blocking-card .icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #fee2e2; font-size: 36px; margin-bottom: 16px;
+  }
+  .blocking-card.info { border-color: #fbbf24; }
+  .blocking-card.info .icon { background: #fef3c7; }
+  .blocking-card h2 { font-size: 22px; margin: 0 0 12px; color: #1a3a26; line-height: 1.4; }
+  .blocking-card p { color: #6b7280; font-size: 14px; line-height: 1.7; margin: 0 0 20px; }
+  .wheel-wrap { position: relative; display: flex; justify-content: center; margin-top: 20px; }
+  .pointer {
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
+    border-top: 24px solid #1a3a26; z-index: 10;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+  }
+  .wheel { transition: transform 4.3s cubic-bezier(0.17, 0.67, 0.21, 0.99); filter: drop-shadow(0 8px 20px rgba(13, 110, 58, 0.25)); }
+  .spinning-text { text-align: center; margin-top: 24px; color: #0d6e3a; font-size: 16px; font-weight: 600; letter-spacing: 2px; }
+  .result-card {
+    margin-top: 32px; padding: 28px; border-radius: 24px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .result-card.win {
+    background: linear-gradient(135deg, #0d6e3a 0%, #15803d 100%);
+    box-shadow: 0 12px 32px rgba(13, 110, 58, 0.4); color: #fff;
+  }
+  .result-card.lose {
+    background: #fff; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .result-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 80px; height: 80px; border-radius: 50%;
+    margin-bottom: 16px; font-size: 44px;
+  }
+  .result-card.win .result-icon { background: rgba(255,255,255,0.2); }
+  .result-card.lose .result-icon { background: #d4edda; }
+  .result-tag { font-size: 13px; letter-spacing: 4px; opacity: 0.8; margin-bottom: 8px; }
+  .result-title { font-size: 26px; font-weight: 800; margin-bottom: 6px; line-height: 1.2; }
+  .result-info {
+    margin-top: 18px; padding: 14px 16px; background: rgba(255,255,255,0.18);
+    border-radius: 12px; font-size: 13px; line-height: 1.7; text-align: left;
+    backdrop-filter: blur(4px);
+  }
+  .result-warn {
+    margin-top: 16px; padding: 12px; background: #fbbf24; color: #7c2d12;
+    border-radius: 12px; font-size: 13px; font-weight: 700; line-height: 1.6;
+  }
+  .result-deco-1 { position: absolute; top: -20px; right: -20px; font-size: 80px; opacity: 0.15; }
+  .result-deco-2 { position: absolute; bottom: -30px; left: -10px; font-size: 100px; opacity: 0.1; }
+  .hidden { display: none !important; }
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+    border-radius: 50%; animation: spin 0.6s linear infinite;
+    margin-right: 8px; vertical-align: -3px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div id="page-form">
+      <div class="text-center" style="margin-bottom: 28px;">
+        <div class="badge">CHUANG DA · 創達抽抽樂</div>
+        <h1>✨ 歡迎同仁<br/>來參加抽抽樂！</h1>
+        <p class="subtitle">
+          請輸入以下資訊，就可以開始<br/>
+          我們刺激的抽獎活動囉！<br/>
+          快來試試你的手氣，努力把<br/>
+          <strong>星巴克兌換券</strong>帶回家！
+        </p>
+      </div>
+      <div class="card">
+        <div class="field" id="f-name">
+          <label>👤 姓名</label>
+          <input type="text" id="i-name" placeholder="請輸入您的姓名" autocomplete="name" />
+          <div class="err"></div>
+        </div>
+        <div class="field" id="f-empId">
+          <label># 工號</label>
+          <input type="tel" id="i-empId" inputmode="numeric" maxlength="7" placeholder="例如 2605001" />
+          <div class="hint">格式：年份2碼+月份2碼+流水3碼</div>
+          <div class="err"></div>
+        </div>
+        <div class="field" id="f-code">
+          <label>✨ 通關密語</label>
+          <input type="text" id="i-code" placeholder="請輸入收到的通關密語" autocapitalize="characters" />
+          <div class="err"></div>
+        </div>
+        <button class="btn-primary" id="btn-draw">開始抽獎 🎰</button>
+      </div>
+      <div class="notice">
+        ✨ 提醒您～每位同仁只有<strong>一次抽獎機會</strong>，【提醒您～須等報到當日後才能抽獎喔～】
+      </div>
+    </div>
+
+    <div id="page-blocked" class="hidden">
+      <div id="blocked-content"></div>
+    </div>
+
+    <div id="page-spin" class="hidden">
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <svg id="wheel" class="wheel" width="320" height="320" viewBox="0 0 320 320"></svg>
+      </div>
+      <div id="spinning-text" class="spinning-text">轉盤旋轉中...</div>
+      <div id="result-area"></div>
+    </div>
+  </div>
+
+<script src="config.js"></script>
+<script>
+const PRIZES = [
+  { id: 'win',    label: '☕ 咖啡到手！！太厲害啦！', emoji: '☕', short: '咖啡', sub: '到手！',  color: '#0d6e3a', bg: '#d4edda', isWin: true  },
+  { id: 'next',   label: '🎁 期待下次驚喜',          emoji: '🎁', short: '期待', sub: '下次驚喜', color: '#8b5cf6', bg: '#ede9fe', isWin: false },
+  { id: 'oops',   label: '😂 哎呀～好可惜',           emoji: '😂', short: '哎呀', sub: '好可惜',   color: '#f59e0b', bg: '#fef3c7', isWin: false },
+  { id: 'close',  label: '🙌 差一點點！',             emoji: '🙌', short: '差一', sub: '點點！',   color: '#ec4899', bg: '#fce7f3', isWin: false },
+  { id: 'normal', label: '😎 今天手氣普通',           emoji: '😎', short: '手氣', sub: '普通',     color: '#3b82f6', bg: '#dbeafe', isWin: false },
+];
+
+const CONFIG = window.LOTTERY_CONFIG;
+const $ = (s) => document.querySelector(s);
+
+function setError(fieldId, msg) {
+  const f = $('#f-' + fieldId);
+  if (msg) { f.classList.add('error'); f.querySelector('.err').textContent = msg; }
+  else f.classList.remove('error');
+}
+function clearAllErrors() { ['name','empId','code'].forEach(id => setError(id, '')); }
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const presetCode = new URLSearchParams(location.search).get('code');
+if (presetCode) $('#i-code').value = presetCode.toUpperCase();
+$('#i-empId').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 7); });
+$('#i-code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+
+function showBlocking(opts) {
+  $('#page-form').classList.add('hidden');
+  $('#page-blocked').classList.remove('hidden');
+  $('#blocked-content').innerHTML = `
+    <div class="blocking-card ${opts.type || ''}">
+      <div class="icon">${opts.icon || '⛔'}</div>
+      <h2>${escapeHtml(opts.title)}</h2>
+      ${opts.desc ? `<p>${escapeHtml(opts.desc)}</p>` : ''}
+      <button class="btn-ghost" onclick="window.location.reload()">↻ 返回首頁</button>
+    </div>
+  `;
+}
+
+// 呼叫 Google Apps Script
+async function callGAS(action, payload = {}) {
+  const res = await fetch(CONFIG.GAS_URL, {
+    method: 'POST',
+    // 注意：不能設 Content-Type: application/json
+    // 因為 Google Apps Script 用 application/json 會觸發 CORS preflight，會失敗
+    // 用 text/plain 繞過 CORS preflight，後端用 JSON.parse 處理
+    body: JSON.stringify({ action, ...payload }),
+  });
+  return res.json();
+}
+
+function renderWheel() {
+  const center = 160, radius = 140;
+  const segDeg = 360 / PRIZES.length;
+  const svg = $('#wheel');
+  svg.innerHTML = '';
+  const NS = 'http://www.w3.org/2000/svg';
+  const ring1 = document.createElementNS(NS, 'circle');
+  ring1.setAttribute('cx', center); ring1.setAttribute('cy', center);
+  ring1.setAttribute('r', radius + 8); ring1.setAttribute('fill', '#1a3a26');
+  svg.appendChild(ring1);
+  const ring2 = document.createElementNS(NS, 'circle');
+  ring2.setAttribute('cx', center); ring2.setAttribute('cy', center);
+  ring2.setAttribute('r', radius + 4); ring2.setAttribute('fill', '#f5f1e8');
+  svg.appendChild(ring2);
+  PRIZES.forEach((prize, idx) => {
+    const sa = (idx * segDeg - 90) * Math.PI / 180;
+    const ea = ((idx + 1) * segDeg - 90) * Math.PI / 180;
+    const x1 = center + radius * Math.cos(sa), y1 = center + radius * Math.sin(sa);
+    const x2 = center + radius * Math.cos(ea), y2 = center + radius * Math.sin(ea);
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', `M ${center} ${center} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z`);
+    path.setAttribute('fill', prize.bg);
+    path.setAttribute('stroke', '#fff'); path.setAttribute('stroke-width', '2');
+    svg.appendChild(path);
+    const la = (idx * segDeg + segDeg / 2 - 90) * Math.PI / 180;
+    const r = radius * 0.62;
+    const lx = center + r * Math.cos(la), ly = center + r * Math.sin(la);
+    const rotateDeg = idx * segDeg + segDeg / 2;
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('transform', `translate(${lx}, ${ly}) rotate(${rotateDeg})`);
+    const t1 = document.createElementNS(NS, 'text');
+    t1.setAttribute('x', 0); t1.setAttribute('y', -2);
+    t1.setAttribute('fill', prize.color); t1.setAttribute('font-size', '15');
+    t1.setAttribute('font-weight', '700'); t1.setAttribute('text-anchor', 'middle');
+    t1.setAttribute('dominant-baseline', 'middle');
+    t1.textContent = prize.emoji + ' ' + prize.short;
+    g.appendChild(t1);
+    const t2 = document.createElementNS(NS, 'text');
+    t2.setAttribute('x', 0); t2.setAttribute('y', 16);
+    t2.setAttribute('fill', prize.color); t2.setAttribute('font-size', '11');
+    t2.setAttribute('font-weight', '500'); t2.setAttribute('text-anchor', 'middle');
+    t2.setAttribute('dominant-baseline', 'middle');
+    t2.textContent = prize.sub;
+    g.appendChild(t2);
+    svg.appendChild(g);
+  });
+  const c1 = document.createElementNS(NS, 'circle');
+  c1.setAttribute('cx', center); c1.setAttribute('cy', center);
+  c1.setAttribute('r', 28); c1.setAttribute('fill', '#1a3a26');
+  svg.appendChild(c1);
+  const c2 = document.createElementNS(NS, 'circle');
+  c2.setAttribute('cx', center); c2.setAttribute('cy', center);
+  c2.setAttribute('r', 24); c2.setAttribute('fill', '#0d6e3a');
+  svg.appendChild(c2);
+  const ct = document.createElementNS(NS, 'text');
+  ct.setAttribute('x', center); ct.setAttribute('y', center);
+  ct.setAttribute('fill', '#fff'); ct.setAttribute('font-size', '14');
+  ct.setAttribute('font-weight', '800'); ct.setAttribute('text-anchor', 'middle');
+  ct.setAttribute('dominant-baseline', 'middle');
+  ct.textContent = 'GO!';
+  svg.appendChild(ct);
+}
+
+$('#btn-draw').addEventListener('click', async () => {
+  clearAllErrors();
+  const name = $('#i-name').value.trim();
+  const empId = $('#i-empId').value.trim();
+  const code = $('#i-code').value.trim().toUpperCase();
+
+  let hasError = false;
+  if (!name) { setError('name', '請輸入姓名'); hasError = true; }
+  if (!empId) { setError('empId', '請輸入工號'); hasError = true; }
+  else if (!/^\d{7}$/.test(empId)) { setError('empId', '工號格式應為 7 碼數字'); hasError = true; }
+  if (!code) { setError('code', '請輸入專屬代碼'); hasError = true; }
+  if (hasError) return;
+
+  const btn = $('#btn-draw');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>抽獎中...';
+
+  let data;
+  try {
+    data = await callGAS('draw', { name, empId, code });
+  } catch (e) {
+    setError('code', '連線失敗，請稍後再試');
+    btn.disabled = false; btn.innerHTML = '開始抽獎 🎰';
+    return;
+  }
+
+  if (!data.ok) {
+    if (data.reason === 'duplicate') {
+      return showBlocking({ type: 'info', icon: '🎯', title: '已參加過抽獎活動囉～', desc: '感謝您的熱情參與！每位同仁僅有一次抽獎機會喔～' });
+    }
+    if (data.reason === 'before_onboard') {
+      return showBlocking({ type: 'info', icon: '📅', title: '【尚未報到，請等報到後再進行抽獎】', desc: '報到後就可以回來抽獎囉，期待與您相見！' });
+    }
+    if (data.reason === 'after_period') {
+      return showBlocking({ type: 'info', icon: '⏰', title: '【不在抽獎期間，活動已結束】', desc: '本次抽獎活動已超過資格期間，感謝您的關注。' });
+    }
+    if (/姓名/.test(data.error)) setError('name', data.error);
+    else if (/工號/.test(data.error)) setError('empId', data.error);
+    else setError('code', data.error || '驗證失敗');
+    btn.disabled = false; btn.innerHTML = '開始抽獎 🎰';
+    return;
+  }
+
+  // 進入轉盤頁
+  $('#page-form').classList.add('hidden');
+  $('#page-spin').classList.remove('hidden');
+  renderWheel();
+
+  const segDeg = 360 / PRIZES.length;
+  const targetAngle = data.result.prizeIdx * segDeg + segDeg / 2;
+  const finalRotation = 360 * 5 + (360 - targetAngle);
+  setTimeout(() => { $('#wheel').style.transform = `rotate(${finalRotation}deg)`; }, 50);
+
+  setTimeout(() => {
+    $('#spinning-text').classList.add('hidden');
+    showResult(data.result, { name, empId });
+  }, 4500);
+});
+
+function showResult(result, user) {
+  const prize = PRIZES.find(p => p.id === result.prizeId);
+  const isWin = result.isWin;
+  $('#result-area').innerHTML = `
+    <div class="result-card ${isWin ? 'win' : 'lose'}">
+      ${isWin ? '<div class="result-deco-1">✨</div><div class="result-deco-2">☕</div>' : ''}
+      <div class="result-icon">${prize.emoji}</div>
+      <div class="result-tag">抽獎結果</div>
+      <div class="result-title">${prize.label}</div>
+      ${isWin ? `
+        <div class="result-info">
+          <div style="font-weight:700;margin-bottom:6px;font-size:14px;">🎉 恭喜您獲得星巴克兌換券！</div>
+          <div>姓名：<strong>${escapeHtml(user.name)}</strong></div>
+          <div>工號：<strong>${escapeHtml(user.empId)}</strong></div>
+          <div>抽獎時間：${new Date(result.timestamp).toLocaleString('zh-TW')}</div>
+        </div>
+      ` : `
+        <div style="margin-top:14px;font-size:14px;color:#5a6c5f;line-height:1.7;">
+          感謝您的參與！<br/>祝您工作順利，下次再來挑戰 💪
+        </div>
+      `}
+      <button class="btn-ghost ${isWin ? 'light' : ''}" onclick="window.location.reload()">↻ 返回首頁</button>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
