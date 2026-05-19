@@ -336,6 +336,12 @@ $('#btn-draw').addEventListener('click', async () => {
     if (data.reason === 'after_period') {
       return showBlocking({ type: 'info', icon: '⏰', title: '【不在抽獎期間，活動已結束】', desc: '本次抽獎活動已超過資格期間，感謝您的關注。' });
     }
+    if (data.reason === 'mismatch') {
+      const msg = data.error || '姓名、工號或專屬代碼有誤，請再確認';
+      setError('name', msg); setError('empId', msg); setError('code', msg);
+      btn.disabled = false; btn.innerHTML = '開始抽獎 🎰';
+      return;
+    }
     if (/姓名/.test(data.error)) setError('name', data.error);
     else if (/工號/.test(data.error)) setError('empId', data.error);
     else setError('code', data.error || '驗證失敗');
