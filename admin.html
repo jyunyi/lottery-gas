@@ -518,32 +518,39 @@ $('#bulk-file').addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = ev => { $('#bulk-text').value = ev.target.result; };
+  reader.onload = ev => { $('#bulk-text').value = ev.target.result.replace(/^﻿/, ''); };
   reader.readAsText(file, 'UTF-8');
 });
 
 function parseBulkText(text) {
+  // 去除 BOM
+  text = text.replace(/^﻿/, '');
   const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
   if (lines.length === 0) return [];
   const sep = lines[0].includes('\t') ? '\t' : ',';
-  const first = lines[0].toLowerCase();
+  const first = lines[0].replace(/^﻿/, '').replace(/^"|"$/g, '').toLowerCase();
   const hasHeader = /工號|emp|name|姓名/.test(first);
   const dataLines = hasHeader ? lines.slice(1) : lines;
   return dataLines.map(line => {
+    // 去除行首尾的引號（整行被引號包住的格式）
+    let clean = line.trim();
+    if (clean.startsWith('"') && clean.endsWith('"')) {
+      clean = clean.slice(1, -1);
+    }
     const fields = [];
     let buf = '', inQuote = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
       if (ch === '"') { inQuote = !inQuote; continue; }
       if (ch === sep && !inQuote) { fields.push(buf); buf = ''; continue; }
       buf += ch;
     }
     fields.push(buf);
     return {
-      emp_id: (fields[0] || '').trim(),
+      emp_id: (fields[0] || '').trim().replace(/^﻿/, ''),
       name: (fields[1] || '').trim(),
-      onboard_date: (fields[2] || '').trim(),
-      code: (fields[3] || '').trim(),
+      onboard_date: (fields[2] || '').trim().replace(/\//g, '-'),
+      code: (fields[3] || '').trim().toUpperCase(),
       email: (fields[4] || '').trim(),
       note: (fields[5] || '').trim(),
     };

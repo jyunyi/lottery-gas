@@ -160,7 +160,7 @@
         </div>
         <div class="field" id="f-code">
           <label>✨ 通關密語</label>
-          <input type="text" id="i-code" placeholder="請輸入收到的通關密語" autocapitalize="characters" />
+          <input type="text" id="i-code" placeholder="請輸入收到的通關密語" autocomplete="off" />
           <div class="err"></div>
         </div>
         <button class="btn-primary" id="btn-draw">開始抽獎 🎰</button>
@@ -210,7 +210,14 @@ function escapeHtml(s) {
 const presetCode = new URLSearchParams(location.search).get('code');
 if (presetCode) $('#i-code').value = presetCode.toUpperCase();
 $('#i-empId').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 7); });
-$('#i-code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+$('#i-code').addEventListener('input', e => {
+  const upper = e.target.value.toUpperCase();
+  if (e.target.value !== upper) {
+    const start = e.target.selectionStart, end = e.target.selectionEnd;
+    e.target.value = upper;
+    e.target.setSelectionRange(start, end);
+  }
+});
 
 function showBlocking(opts) {
   $('#page-form').classList.add('hidden');
