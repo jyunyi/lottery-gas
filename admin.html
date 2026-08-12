@@ -129,6 +129,13 @@
       <button class="tab-btn" data-tab="records">📋 抽獎紀錄</button>
     </div>
 
+    <div class="filters" style="margin-bottom: 16px;">
+      <label style="font-size: 12px; font-weight: 700; color: #374151;">🏷️ 活動：</label>
+      <select class="input" id="activity-filter" style="width: auto; padding: 7px 12px;">
+        <option value="all">全部活動</option>
+      </select>
+    </div>
+
     <div id="tab-overview" class="tab-content">
       <div class="stats-grid" id="stats-grid"></div>
       <div id="quota-alert"></div>
@@ -140,7 +147,7 @@
 
     <div id="tab-employees" class="tab-content hidden">
       <div class="filters">
-        <input type="text" class="search-input" id="emp-search" placeholder="🔍 搜尋工號 / 姓名 / 代碼 / 郵箱..." />
+        <input type="text" class="search-input" id="emp-search" placeholder="🔍 搜尋工號 / 姓名 / 通關密語 / 郵箱 / 活動代號..." />
         <button class="btn btn-primary" onclick="openEmpModal()">＋ 新增員工</button>
         <button class="btn btn-secondary" onclick="openBulkModal()">📥 批次匯入</button>
       </div>
@@ -149,8 +156,8 @@
           <table class="table" id="emp-table">
             <thead>
               <tr>
-                <th>工號</th><th>姓名</th><th>報到日</th><th>狀態</th>
-                <th>專屬代碼</th><th>郵箱</th><th>備註</th><th>抽獎</th><th>操作</th>
+                <th>宏碁創達工號</th><th>中文姓名（全名）</th><th>報到日</th><th>狀態</th>
+                <th>通關密語</th><th>活動代號</th><th>郵箱</th><th>備註</th><th>抽獎</th><th>操作</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -170,8 +177,8 @@
           <table class="table" id="records-table">
             <thead>
               <tr>
-                <th>抽獎時間</th><th>姓名</th><th>工號</th><th>專屬代碼</th>
-                <th>報到日</th><th>郵箱</th><th>結果</th><th>禮券</th>
+                <th>抽獎時間</th><th>中文姓名（全名）</th><th>宏碁創達工號</th><th>通關密語</th>
+                <th>活動代號</th><th>報到日</th><th>郵箱</th><th>結果</th><th>禮券</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -188,26 +195,32 @@
     <h2 id="emp-modal-title">新增員工</h2>
     <p class="desc">填寫員工基本資料，HR 預先建立後員工才能參加抽獎</p>
     <div class="form-row">
-      <label>工號 <span class="req">*</span></label>
+      <label>宏碁創達工號 <span class="req">*</span></label>
       <input type="tel" class="input" id="emp-empid" maxlength="7" inputmode="numeric" placeholder="例如 2605001" />
       <div class="hint">7 碼數字（年2+月2+流水3）</div>
     </div>
     <div class="form-row">
-      <label>姓名 <span class="req">*</span></label>
+      <label>中文姓名（全名） <span class="req">*</span></label>
       <input type="text" class="input" id="emp-name" placeholder="例如 王小明" />
     </div>
     <div class="form-row">
       <label>報到日 <span class="req">*</span></label>
       <input type="date" class="input" id="emp-onboard" />
-      <div class="hint">必須在此日期之後才能進行抽獎</div>
+      <div class="hint">報到日隔天起才能進行抽獎</div>
     </div>
     <div class="form-row">
-      <label>專屬代碼 <span class="req">*</span></label>
+      <label>通關密語 <span class="req">*</span></label>
       <input type="text" class="input" id="emp-code" placeholder="例如 LUCKY2026" />
     </div>
     <div class="form-row">
-      <label>郵箱 <span class="req">*</span></label>
+      <label>活動代號 <span class="req">*</span></label>
+      <input type="text" class="input" id="emp-activity" placeholder="例如 2026新進抽抽樂" />
+      <div class="hint">用來區分不同抽獎活動，同一後台可同時跑多個活動，靠這個欄位分開名單、紀錄與配額</div>
+    </div>
+    <div class="form-row">
+      <label>郵箱（選填）</label>
       <input type="email" class="input" id="emp-email" placeholder="example@chuangda.com" />
+      <div class="hint">此欄位選填。若本次活動只用官方 LINE 通知中獎，可留空</div>
     </div>
     <div class="form-row">
       <label>備註（選填）</label>
@@ -224,12 +237,12 @@
 <div id="bulk-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeBulkModal()">
   <div class="modal">
     <h2>批次匯入員工</h2>
-    <p class="desc">將 Excel 整批複製貼上，或上傳 CSV 檔。已存在的工號會被覆蓋更新。</p>
+    <p class="desc">將 Excel 整批複製貼上，或上傳 CSV 檔。已存在的工號會被覆蓋更新。郵箱可留空，活動代號必填。</p>
     <details class="code-template" open>
       <summary>📄 查看 CSV 格式範例</summary>
-      <pre>工號,姓名,報到日,專屬代碼,郵箱,備註
-2605001,王小明,2026-05-11,LUCKY2026,ming@example.com,行政部
-2605002,李小華,2026-05-15,LUCKY2026,hua@example.com,工程部</pre>
+      <pre>工號,姓名,報到日,通關密語,活動代號,郵箱,備註
+2605001,王小明,2026-05-11,LUCKY2026,2026新進抽抽樂,,行政部
+2605002,李小華,2026-05-15,LUCKY2026,2026新進抽抽樂,hua@example.com,工程部</pre>
     </details>
     <div class="form-row" style="margin-top: 16px;">
       <label>方法 1：上傳 CSV 檔</label>
@@ -237,7 +250,7 @@
     </div>
     <div class="form-row">
       <label>方法 2：直接貼上（從 Excel 複製，每欄用逗號或 tab 分隔）</label>
-      <textarea class="input" id="bulk-text" rows="8" style="font-family: monospace; font-size: 12px;" placeholder="工號,姓名,報到日,專屬代碼,郵箱,備註"></textarea>
+      <textarea class="input" id="bulk-text" rows="8" style="font-family: monospace; font-size: 12px;" placeholder="工號,姓名,報到日,通關密語,活動代號,郵箱,備註"></textarea>
     </div>
     <div id="bulk-preview"></div>
     <div class="modal-actions">
@@ -253,6 +266,7 @@ const CONFIG = window.LOTTERY_CONFIG;
 let adminPwd = sessionStorage.getItem('adminPwd') || '';
 let currentTab = 'overview';
 let recordFilter = 'all';
+let activityFilter = 'all';
 let editingEmpId = null;
 let empSearchTimer = null;
 let cachedEmployees = [];
@@ -327,20 +341,50 @@ $$('.tab-btn').forEach(btn => {
   });
 });
 
+function filterByActivity(list) {
+  return activityFilter === 'all' ? list : list.filter(x => x.activity === activityFilter);
+}
+
 function calcStats() {
+  const emps = filterByActivity(cachedEmployees);
+  const recs = filterByActivity(cachedRecords);
   const yyyymm = new Date().toISOString().slice(0, 7);
-  const monthlyRecords = cachedRecords.filter(r => (r.created_at || '').slice(0, 7) === yyyymm);
+  const monthlyRecords = recs.filter(r => (r.created_at || '').slice(0, 7) === yyyymm);
   return {
-    empCount: cachedEmployees.length,
+    empCount: emps.length,
     monthly: monthlyRecords.length,
     monthlyWin: monthlyRecords.filter(r => r.is_win).length,
-    total: cachedRecords.length,
-    totalWin: cachedRecords.filter(r => r.is_win).length,
-    unclaimed: cachedRecords.filter(r => r.is_win && !r.claimed).length,
+    total: recs.length,
+    totalWin: recs.filter(r => r.is_win).length,
+    unclaimed: recs.filter(r => r.is_win && !r.claimed).length,
     monthlyQuota: CONFIG.MONTHLY_QUOTA,
     winRate: CONFIG.WIN_RATE
   };
 }
+
+function refreshActivityOptions() {
+  const activities = new Set();
+  cachedEmployees.forEach(e => { if (e.activity) activities.add(e.activity); });
+  cachedRecords.forEach(r => { if (r.activity) activities.add(r.activity); });
+  const sel = $('#activity-filter');
+  const current = sel.value;
+  const sorted = Array.from(activities).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+  sel.innerHTML = '<option value="all">全部活動</option>' +
+    sorted.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+  if (sorted.includes(current)) {
+    sel.value = current;
+  } else {
+    activityFilter = 'all';
+    sel.value = 'all';
+  }
+}
+
+$('#activity-filter').addEventListener('change', e => {
+  activityFilter = e.target.value;
+  if (currentTab === 'overview') renderStats();
+  if (currentTab === 'employees') renderEmployees($('#emp-search').value);
+  if (currentTab === 'records') renderRecords();
+});
 
 async function loadOverview() {
   showLoading(true);
@@ -351,6 +395,7 @@ async function loadOverview() {
     ]);
     cachedEmployees = empRes.employees || [];
     cachedRecords = recRes.records || [];
+    refreshActivityOptions();
     renderStats();
   } catch (e) {
     showToast('載入失敗：' + e.message, 'error');
@@ -374,9 +419,10 @@ function renderStats() {
     <div>• 中獎機率：<strong>${(s.winRate * 100).toFixed(0)}%</strong></div>
     <div>• 每月中獎名額：<strong>${s.monthlyQuota} 個</strong></div>
     <div>• 一個工號限抽 <strong>1 次</strong></div>
-    <div>• 抽獎期間：<strong>報到日當天起、至次月底之前</strong></div>
+    <div>• 抽獎期間：<strong>報到日隔天起、至次月底之前</strong></div>
     <div>• 不在期間內：<strong>直接擋下，無法抽獎</strong></div>
-    <div>• 員工資料比對：<strong>姓名 + 工號 + 專屬代碼三項都必須符合名單</strong></div>
+    <div>• 員工資料比對：<strong>中文姓名（全名）+ 宏碁創達工號 + 通關密語三項都必須符合名單</strong></div>
+    <div>• 活動代號：<strong>同一後台可同時跑多個活動，配額、限抽一次、統計都只算同一活動代號內的資料，不同活動互不影響</strong></div>
   `;
 }
 
@@ -400,25 +446,27 @@ async function loadEmployees() {
   try {
     const data = await callGAS('list_employees');
     cachedEmployees = data.employees || [];
+    refreshActivityOptions();
     renderEmployees($('#emp-search').value);
   } catch (e) { showToast('載入失敗：' + e.message, 'error'); }
   showLoading(false);
 }
 
 function renderEmployees(query = '') {
-  let list = cachedEmployees;
+  let list = filterByActivity(cachedEmployees);
   if (query) {
     const q = query.toLowerCase();
     list = list.filter(e =>
       String(e.emp_id).includes(q) ||
       String(e.name).toLowerCase().includes(q) ||
       String(e.code).toLowerCase().includes(q) ||
-      String(e.email).toLowerCase().includes(q)
+      String(e.email).toLowerCase().includes(q) ||
+      String(e.activity).toLowerCase().includes(q)
     );
   }
   const tbody = $('#emp-table tbody');
   if (list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="9" class="empty">尚無員工資料，請點「＋ 新增員工」開始建立名單</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty">尚無員工資料，請點「＋ 新增員工」開始建立名單</td></tr>`;
     return;
   }
   tbody.innerHTML = list.map(e => {
@@ -430,6 +478,7 @@ function renderEmployees(query = '') {
         <td>${escapeHtml(e.onboard_date)}</td>
         <td><span class="pill pill-${elig.type}">${elig.label}</span></td>
         <td><code style="font-size: 11px; background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">${escapeHtml(e.code)}</code></td>
+        <td style="font-size: 11px; color: #374151;">${escapeHtml(e.activity)}</td>
         <td style="font-size: 11px; color: #6b7280;">${escapeHtml(e.email)}</td>
         <td style="font-size: 11px; color: #9ca3af;">${escapeHtml(e.note || '')}</td>
         <td>${e.drawn ? '<span class="pill pill-drawn">已抽過</span>' : '<span class="pill pill-pending">未抽</span>'}</td>
@@ -449,6 +498,7 @@ function openEmpModal() {
   $('#emp-name').value = ''; $('#emp-onboard').value = '';
   $('#emp-code').value = ''; $('#emp-email').value = '';
   $('#emp-note').value = '';
+  $('#emp-activity').value = activityFilter !== 'all' ? activityFilter : '';
   $('#emp-modal').classList.remove('hidden');
 }
 function closeEmpModal() { $('#emp-modal').classList.add('hidden'); }
@@ -461,6 +511,7 @@ function editEmp(jsonStr) {
   $('#emp-name').value = e.name; $('#emp-onboard').value = e.onboard_date;
   $('#emp-code').value = e.code; $('#emp-email').value = e.email;
   $('#emp-note').value = e.note || '';
+  $('#emp-activity').value = e.activity || '';
   $('#emp-modal').classList.remove('hidden');
 }
 
@@ -473,9 +524,10 @@ async function saveEmployee() {
     code: $('#emp-code').value.trim().toUpperCase(),
     email: $('#emp-email').value.trim(),
     note: $('#emp-note').value.trim(),
+    activity: $('#emp-activity').value.trim(),
   };
-  if (!payload.emp_id || !payload.name || !payload.onboard_date || !payload.code || !payload.email) {
-    return showToast('請填寫所有必填欄位', 'error');
+  if (!payload.emp_id || !payload.name || !payload.onboard_date || !payload.code || !payload.activity) {
+    return showToast('請填寫所有必填欄位（郵箱除外）', 'error');
   }
   if (!/^\d{7}$/.test(payload.emp_id)) {
     return showToast('工號格式應為 7 碼數字', 'error');
@@ -518,17 +570,17 @@ $('#bulk-file').addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = ev => { $('#bulk-text').value = ev.target.result.replace(/^﻿/, ''); };
+  reader.onload = ev => { $('#bulk-text').value = ev.target.result.replace(/^\uFEFF/, ''); };
   reader.readAsText(file, 'UTF-8');
 });
 
 function parseBulkText(text) {
   // 去除 BOM
-  text = text.replace(/^﻿/, '');
+  text = text.replace(/^\uFEFF/, '');
   const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
   if (lines.length === 0) return [];
   const sep = lines[0].includes('\t') ? '\t' : ',';
-  const first = lines[0].replace(/^﻿/, '').replace(/^"|"$/g, '').toLowerCase();
+  const first = lines[0].replace(/^\uFEFF/, '').replace(/^"|"$/g, '').toLowerCase();
   const hasHeader = /工號|emp|name|姓名/.test(first);
   const dataLines = hasHeader ? lines.slice(1) : lines;
   return dataLines.map(line => {
@@ -547,12 +599,13 @@ function parseBulkText(text) {
     }
     fields.push(buf);
     return {
-      emp_id: (fields[0] || '').trim().replace(/^﻿/, ''),
+      emp_id: (fields[0] || '').trim().replace(/^\uFEFF/, ''),
       name: (fields[1] || '').trim(),
       onboard_date: (fields[2] || '').trim().replace(/\//g, '-'),
       code: (fields[3] || '').trim().toUpperCase(),
-      email: (fields[4] || '').trim(),
-      note: (fields[5] || '').trim(),
+      activity: (fields[4] || '').trim(),
+      email: (fields[5] || '').trim(),
+      note: (fields[6] || '').trim(),
     };
   });
 }
@@ -601,19 +654,20 @@ async function loadRecords() {
   try {
     const data = await callGAS('list_records');
     cachedRecords = data.records || [];
+    refreshActivityOptions();
     renderRecords();
   } catch (e) { showToast('載入失敗：' + e.message, 'error'); }
   showLoading(false);
 }
 
 function renderRecords() {
-  let list = cachedRecords;
+  let list = filterByActivity(cachedRecords);
   if (recordFilter === 'win') list = list.filter(r => r.is_win);
   else if (recordFilter === 'unclaimed') list = list.filter(r => r.is_win && !r.claimed);
 
   const tbody = $('#records-table tbody');
   if (list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" class="empty">尚無紀錄</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty">尚無紀錄</td></tr>`;
     return;
   }
   tbody.innerHTML = list.map(r => `
@@ -622,6 +676,7 @@ function renderRecords() {
       <td><strong>${escapeHtml(r.name)}</strong></td>
       <td><span class="empid">${escapeHtml(r.emp_id)}</span></td>
       <td><code style="font-size: 11px; background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">${escapeHtml(r.code)}</code></td>
+      <td style="font-size: 11px; color: #374151;">${escapeHtml(r.activity)}</td>
       <td style="font-size: 12px;">${escapeHtml(r.onboard_date)}</td>
       <td style="font-size: 11px; color: #6b7280;">${escapeHtml(r.email)}</td>
       <td>

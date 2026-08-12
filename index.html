@@ -67,6 +67,9 @@
     border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 16px;
     font-size: 13px; line-height: 1.7; color: #78350f;
   }
+  .notice .title { font-weight: 700; color: #b45309; display: block; margin-bottom: 6px; }
+  .notice ol { margin: 0; padding-left: 20px; }
+  .notice ol li { margin-bottom: 4px; }
   .notice .strong { font-weight: 700; color: #b45309; margin-top: 8px; display: block; }
   .blocking-card {
     background: #fff; border-radius: 24px; padding: 36px 28px; text-align: center;
@@ -141,19 +144,18 @@
         <h1>✨ 歡迎同仁<br/>來參加抽抽樂！</h1>
         <p class="subtitle">
           請輸入以下資訊，就可以開始<br/>
-          我們刺激的抽獎活動囉！<br/>
-          快來試試你的手氣，努力把<br/>
-          <strong>星巴克兌換券</strong>帶回家！
+          抽獎活動囉！快來試試手氣，<br/>
+          把<strong>神祕小禮</strong>帶回家！
         </p>
       </div>
       <div class="card">
         <div class="field" id="f-name">
-          <label>👤 姓名</label>
-          <input type="text" id="i-name" placeholder="請輸入您的姓名" autocomplete="name" />
+          <label>👤 中文姓名（全名）</label>
+          <input type="text" id="i-name" placeholder="請輸入您的中文姓名（全名）" autocomplete="name" />
           <div class="err"></div>
         </div>
         <div class="field" id="f-empId">
-          <label># 工號</label>
+          <label># 宏碁創達工號</label>
           <input type="tel" id="i-empId" inputmode="numeric" maxlength="7" placeholder="例如 2605001" />
           <div class="hint">格式：年份2碼+月份2碼+流水3碼</div>
           <div class="err"></div>
@@ -166,7 +168,13 @@
         <button class="btn-primary" id="btn-draw">開始抽獎 🎰</button>
       </div>
       <div class="notice">
-        ✨ 提醒您～每位同仁只有<strong>一次抽獎機會</strong>，【提醒您～須等報到當日後才能抽獎喔～】
+        <span class="title">✨ 提醒事項：</span>
+        <ol>
+          <li>報到日隔天即可參加抽獎</li>
+          <li>每位同仁有一次抽獎機會</li>
+          <li>中獎後請截圖頁面並傳至官方 Line</li>
+          <li>獎品將於次月 15 日前發放（發放日未在職者不予發放，亦不保留領取資格）</li>
+        </ol>
       </div>
     </div>
 
@@ -187,7 +195,7 @@
 <script src="config.js"></script>
 <script>
 const PRIZES = [
-  { id: 'win',    label: '☕ 咖啡到手！！太厲害啦！', emoji: '☕', short: '咖啡', sub: '到手！',  color: '#0d6e3a', bg: '#d4edda', isWin: true  },
+  { id: 'win',    label: '☕ 禮物到手！！太厲害啦！', emoji: '☕', short: '禮物', sub: '到手！',  color: '#0d6e3a', bg: '#d4edda', isWin: true  },
   { id: 'next',   label: '🎁 期待下次驚喜',          emoji: '🎁', short: '期待', sub: '下次驚喜', color: '#8b5cf6', bg: '#ede9fe', isWin: false },
   { id: 'oops',   label: '😂 哎呀～好可惜',           emoji: '😂', short: '哎呀', sub: '好可惜',   color: '#f59e0b', bg: '#fef3c7', isWin: false },
   { id: 'close',  label: '🙌 差一點點！',             emoji: '🙌', short: '差一', sub: '點點！',   color: '#ec4899', bg: '#fce7f3', isWin: false },
@@ -314,10 +322,10 @@ $('#btn-draw').addEventListener('click', async () => {
   const code = $('#i-code').value.trim().toUpperCase();
 
   let hasError = false;
-  if (!name) { setError('name', '請輸入姓名'); hasError = true; }
-  if (!empId) { setError('empId', '請輸入工號'); hasError = true; }
+  if (!name) { setError('name', '請輸入中文姓名（全名）'); hasError = true; }
+  if (!empId) { setError('empId', '請輸入宏碁創達工號'); hasError = true; }
   else if (!/^\d{7}$/.test(empId)) { setError('empId', '工號格式應為 7 碼數字'); hasError = true; }
-  if (!code) { setError('code', '請輸入專屬代碼'); hasError = true; }
+  if (!code) { setError('code', '請輸入通關密語'); hasError = true; }
   if (hasError) return;
 
   const btn = $('#btn-draw');
@@ -338,13 +346,13 @@ $('#btn-draw').addEventListener('click', async () => {
       return showBlocking({ type: 'info', icon: '🎯', title: '已參加過抽獎活動囉～', desc: '感謝您的熱情參與！每位同仁僅有一次抽獎機會喔～' });
     }
     if (data.reason === 'before_onboard') {
-      return showBlocking({ type: 'info', icon: '📅', title: '【尚未報到，請等報到後再進行抽獎】', desc: '報到後就可以回來抽獎囉，期待與您相見！' });
+      return showBlocking({ type: 'info', icon: '📅', title: '【尚未報到，請於報到日隔天再進行抽獎】', desc: '報到日隔天就可以回來抽獎囉，期待與您相見！' });
     }
     if (data.reason === 'after_period') {
       return showBlocking({ type: 'info', icon: '⏰', title: '【不在抽獎期間，活動已結束】', desc: '本次抽獎活動已超過資格期間，感謝您的關注。' });
     }
     if (data.reason === 'mismatch') {
-      const msg = data.error || '姓名、工號或專屬代碼有誤，請再確認';
+      const msg = data.error || '姓名、工號或通關密語有誤，請再確認';
       setError('name', msg); setError('empId', msg); setError('code', msg);
       btn.disabled = false; btn.innerHTML = '開始抽獎 🎰';
       return;
@@ -383,11 +391,13 @@ function showResult(result, user) {
       <div class="result-title">${prize.label}</div>
       ${isWin ? `
         <div class="result-info">
-          <div style="font-weight:700;margin-bottom:6px;font-size:14px;">🎉 恭喜您獲得星巴克兌換券！</div>
+          <div style="font-weight:700;margin-bottom:6px;font-size:14px;">🎉 恭喜您抽中咖啡電子禮卷！</div>
           <div>姓名：<strong>${escapeHtml(user.name)}</strong></div>
           <div>工號：<strong>${escapeHtml(user.empId)}</strong></div>
           <div>抽獎時間：${new Date(result.timestamp).toLocaleString('zh-TW')}</div>
+          <div style="margin-top:10px;line-height:1.7;">請您截圖完整介面，傳送到官方 Line，獎品將於次月 15 日前提供禮卷兌換頁面給您。</div>
         </div>
+        <div class="result-warn">＊此獎品僅提供給創達在職同仁兌換，發放日若未在職者將不予發放，亦不保留領取資格。</div>
       ` : `
         <div style="margin-top:14px;font-size:14px;color:#5a6c5f;line-height:1.7;">
           感謝您的參與！<br/>祝您工作順利，下次再來挑戰 💪
